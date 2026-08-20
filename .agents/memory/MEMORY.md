@@ -1,0 +1,1 @@
+- [OpenAPI/Zod compatibility](openapi-zod-compatibility.md) — avoid integer schemas until generated validation uses Zod 4.

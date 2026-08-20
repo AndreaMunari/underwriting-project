@@ -21,7 +21,7 @@ export const HealthCheckResponse = zod.object({
  * @summary List underwriting deals
  */
 export const GetDealsResponseItem = zod.object({
-  "id": zod.int(),
+  "id": zod.number(),
   "name": zod.string(),
   "amount": zod.number(),
   "instrument": zod.string(),
@@ -46,7 +46,7 @@ export const UpdateDealStageBody = zod.object({
 })
 
 export const UpdateDealStageResponse = zod.object({
-  "id": zod.int(),
+  "id": zod.number(),
   "name": zod.string(),
   "amount": zod.number(),
   "instrument": zod.string(),
@@ -97,7 +97,7 @@ export const CalculateAmortizationResponse = zod.object({
  * @summary List diligence risks
  */
 export const GetRisksResponseItem = zod.object({
-  "id": zod.int(),
+  "id": zod.number(),
   "category": zod.string(),
   "description": zod.string(),
   "severity": zod.string(),
@@ -119,7 +119,7 @@ export const CreateRiskBody = zod.object({
 })
 
 export const CreateRiskResponse = zod.object({
-  "id": zod.int(),
+  "id": zod.number(),
   "category": zod.string(),
   "description": zod.string(),
   "severity": zod.string(),
@@ -135,7 +135,7 @@ export const GenerateMemoBody = zod.object({
   "dealName": zod.string(),
   "terms": zod.string(),
   "risks": zod.array(zod.object({
-  "id": zod.int(),
+  "id": zod.number(),
   "category": zod.string(),
   "description": zod.string(),
   "severity": zod.string(),
