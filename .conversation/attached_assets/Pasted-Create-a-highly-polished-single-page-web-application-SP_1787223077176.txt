@@ -1,0 +1,68 @@
+Create a highly polished, single-page web application (SPA) named "LendFlow Underwriting Workspace."
+This app is designed specifically for Private Credit deal teams to manage the core underwriting lifecycle: Deals pipeline, Securities structuring, Due Diligence risk mapping, and AI-powered IC Memo generation.
+### Tech Stack Constraints
+- Frontend: Vite + React + Tailwind CSS + Lucide Icons + Recharts (for dynamic amortization and covenant charts).
+- Backend: FastAPI (Python) + SQLite (for simple, self-contained state persistence).
+- Visual Style: "Bloomberg-meets-Modern-SaaS" aesthetic. Dark charcoal slate background (#111827), clean emerald green accents (#10B981) indicating covenanted health, and warning-amber accents (#F59E0B) for diligence flags. Deep typography hierarchy and structured data tables.
+---
+### Core Frontend Views (Tabs)
+#### Tab 1: Underwriting Deals Pipeline
+- Build an interactive Kanban Board displaying the core Private Credit deal lifecycle stages:
+  1. Sourcing -> 2. Screening -> 3. Underwriting -> 4. Due Diligence -> 5. Financial Analysis -> 6. Risk Assessment -> 7. Investment Committee -> 8. Closing.
+- Pre-populate the board with realistic private credit deals from our mock database:
+  - "Stripe Acquisition Financing": €150M Senior Secured First-Lien Term Loan. Sponsor: Silver Lake. Stage: Underwriting.
+  - "HarborTrack Compliance": €30M Subordinated Mezzanine Facility. Sponsor: HgCapital. Stage: Due Diligence.
+- Clicking any card opens a slide-over panel displaying the deal’s core participants: Sponsor (Private Equity backing), Borrower (Target Company), Lenders (our Fund), and Intermediary Investment Bank.
+- Users must be able to drag-and-drop cards to update their underwriting stage in real-time, sending a PUT request to the backend.
+
+#### Tab 2: Securities Structuring & Covenant Configurator
+- An interactive calculator split into a left parameter pane and right visual pane.
+- Left Pane Inputs:
+  - Facility Type: [Senior Secured First-Lien Term Loan, Senior Secured Second-Lien, Subordinated Mezzanine]
+  - Principal Amount (€ Millions)
+  - Benchmark Reference Rate: [SOFR, EURIBOR]
+  - Margin/Spread over Benchmark (bps) (e.g., 550 bps)
+  - Benchmark Floor (%) (e.g., 1.00%)
+  - Amortization Type: [Bullet (payment at maturity), Linear, 1% Amortizing with Balloon]
+  - Maturity (Years)
+- Right Pane Output (Dynamic Calculations via FastAPI Backend):
+  - A responsive Line Chart (using Recharts) showing the Debt Balance decay over the life of the loan.
+  - An interactive "Amortization Schedule" table calculating interest payments, principal repayments, and ending balances per period.
+  - A "Covenant Configurator" card where users set covenant thresholds:
+    * Leverage Ratio (Total Debt / EBITDA) - [Max Limit Input, e.g., 4.5x]
+    * Interest Coverage Ratio (EBIT / Interest Expense) - [Min Limit Input, e.g., 3.0x]
+    * Fixed Charge Coverage Ratio (FCCR) - [Min Limit Input, e.g., 1.25x]
+#### Tab 3: Due Diligence Checklist & Risk-Mitigant Registry
+- A multi-dimensional risk matrix mapping key findings from Due Diligence:
+  - Financial DD (EBITDA adjustments, QofE normalizations, Working Capital trend).
+  - Commercial DD (Market size growth, Customer concentration warning if a single customer >20% revenue).
+  - Legal DD (Change-of-Control clauses in contracts, litigation registry).
+- Risk-Mitigant Registry Table:
+  - An interactive table where analysts log underwriting risks.
+  - Fields: Risk Category (e.g., Revenue Concentration), Description, Severity (High, Medium, Low), Contractual Mitigant (e.g., "Equity Cure Right" or "Excess Cash Flow Sweep"), and Credit Agreement Reference (e.g., Section 4.02).
+  - Users can click "Add Risk Row" to insert new rows. This registry state must directly link to the IC Memo Generator.
+#### Tab 4: AI IC Memo Generator & HDRR Visualizer
+- A side-by-side workspace simulating advanced AI underwriting.
+- LEFT PANEL: "Document Processing & Hybrid Document-Routed Retrieval (HDRR) Terminal"
+  - Drag-and-drop file upload simulator.
+  - A visual "Docling Parsing Terminal" showing lay-out aware table extraction. Show a mock layout box converting a nested PDF table into an editable Markdown grid.
+  - A terminal log demonstrating the HDRR 2-Stage Pipeline:
+    * "Stage 1: Extracting Query Metadata... [Ticker: STRIPE, Year: 2024]"
+    * "Stage 2: Scoping vector search exclusively to document ID 'stripe_2024_10k.pdf'..."
+    * "Result: Eliminated Cross-Document Chunk Confusion. Retrieval confined."
+- RIGHT PANEL: "Investment Committee (IC) Memo"
+  - A structured, editable document editor containing standard sections:
+    1. Executive Summary & Decision Snapshot
+    2. Investment Credit Thesis
+    3. Underwriting Financial Metrics
+    4. Risks & Mitigants (This section must automatically pull the rows from the Tab 3 Registry!)
+  - A prominent "Generate Credit Thesis with AI" button. When clicked, it simulates a live-streaming, typing-effect completion of a professional Private Credit Memo section. The generated text must include page-level citations (e.g., "[Stripe 2024 10-K, Page 14]").
+---
+### Backend Requirements (FastAPI + SQLite)
+- Create a clean `main.py` FastAPI backend.
+- Database: A single SQLite file `underwriting.db` with three tables: `deals`, `securities_config`, and `risk_registry`.
+- Implement endpoints for:
+  - `GET /api/deals` and `PUT /api/deals/{id}/stage` (Kanban state).
+  - `POST /api/amortization` which takes debt terms and mathematically calculates the exact amortization schedule (including floating-rate margin and floor adjustments) and returns the JSON payload for Recharts.
+  - `GET /api/risks` and `POST /api/risks` (Diligence risk registry management).
+  - `POST /api/generate-memo` simulating the streaming response. If an OPENAI_API_KEY environment variable is found, run a structured LLM prompt mapping the current securities terms and risks into the memo template. If no API key is present, fallback to returning an incredibly realistic, highly technical pre-drafted private credit credit thesis with page-level citations after a 1.5-second typewriter delay.

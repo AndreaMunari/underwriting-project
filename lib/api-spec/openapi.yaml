@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: underwriting
+    description: LendFlow underwriting workspace
 paths:
   /healthz:
     get:
@@ -24,6 +26,110 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /deals:
+    get:
+      operationId: getDeals
+      tags: [underwriting]
+      summary: List underwriting deals
+      responses:
+        "200":
+          description: Deal pipeline
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deal"
+  /deals/{id}/stage:
+    put:
+      operationId: updateDealStage
+      tags: [underwriting]
+      summary: Move a deal to another stage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: number }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealStageUpdate"
+      responses:
+        "200":
+          description: Updated deal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deal"
+  /amortization:
+    post:
+      operationId: calculateAmortization
+      tags: [underwriting]
+      summary: Calculate a floating-rate amortization schedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AmortizationInput"
+      responses:
+        "200":
+          description: Calculated schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AmortizationResult"
+  /risks:
+    get:
+      operationId: getRisks
+      tags: [underwriting]
+      summary: List diligence risks
+      responses:
+        "200":
+          description: Risk registry
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Risk"
+    post:
+      operationId: createRisk
+      tags: [underwriting]
+      summary: Add a diligence risk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RiskInput"
+      responses:
+        "201":
+          description: Created risk
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Risk"
+  /generate-memo:
+    post:
+      operationId: generateMemo
+      tags: [underwriting]
+      summary: Generate an investment committee memo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemoInput"
+      responses:
+        "200":
+          description: Generated memo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemoResult"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +139,83 @@ components:
           type: string
       required:
         - status
+    Deal:
+      type: object
+      required: [id, name, amount, instrument, sponsor, borrower, intermediary, lender, stage]
+      properties:
+        id: { type: number }
+        name: { type: string }
+        amount: { type: number }
+        instrument: { type: string }
+        sponsor: { type: string }
+        borrower: { type: string }
+        intermediary: { type: string }
+        lender: { type: string }
+        stage: { type: string }
+    DealStageUpdate:
+      type: object
+      required: [stage]
+      properties:
+        stage: { type: string }
+    AmortizationInput:
+      type: object
+      required: [principal, benchmark, spreadBps, floor, amortizationType, maturityYears]
+      properties:
+        principal: { type: number, minimum: 0 }
+        benchmark: { type: string }
+        spreadBps: { type: number, minimum: 0 }
+        floor: { type: number, minimum: 0 }
+        amortizationType: { type: string }
+        maturityYears: { type: number, minimum: 1, maximum: 30 }
+    AmortizationRow:
+      type: object
+      required: [period, beginningBalance, interest, principalPayment, endingBalance]
+      properties:
+        period: { type: number }
+        beginningBalance: { type: number }
+        interest: { type: number }
+        principalPayment: { type: number }
+        endingBalance: { type: number }
+    AmortizationResult:
+      type: object
+      required: [schedule, effectiveRate, totalInterest]
+      properties:
+        schedule:
+          type: array
+          items: { $ref: "#/components/schemas/AmortizationRow" }
+        effectiveRate: { type: number }
+        totalInterest: { type: number }
+    Risk:
+      type: object
+      required: [id, category, description, severity, mitigant, reference]
+      properties:
+        id: { type: number }
+        category: { type: string }
+        description: { type: string }
+        severity: { type: string }
+        mitigant: { type: string }
+        reference: { type: string }
+    RiskInput:
+      type: object
+      required: [category, description, severity, mitigant, reference]
+      properties:
+        category: { type: string }
+        description: { type: string }
+        severity: { type: string }
+        mitigant: { type: string }
+        reference: { type: string }
+    MemoInput:
+      type: object
+      required: [dealName, terms, risks]
+      properties:
+        dealName: { type: string }
+        terms: { type: string }
+        risks:
+          type: array
+          items: { $ref: "#/components/schemas/Risk" }
+    MemoResult:
+      type: object
+      required: [memo]
+      properties:
+        memo: { type: string }
 

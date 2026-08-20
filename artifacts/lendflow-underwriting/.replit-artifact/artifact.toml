@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "LendFlow Underwriting Workspace"
+description = "A private credit underwriting workspace for managing deal pipelines, securities structuring, diligence risks, and investment committee memo generation."
+version = "1.0.0"
+id = "artifacts/lendflow-underwriting"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23648
+
+[services.development]
+run = "pnpm --filter @workspace/lendflow-underwriting run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/lendflow-underwriting", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/lendflow-underwriting/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23648"
+BASE_PATH = "/"
