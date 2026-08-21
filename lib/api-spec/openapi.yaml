@@ -86,6 +86,11 @@ paths:
       operationId: getRisks
       tags: [underwriting]
       summary: List diligence risks
+      parameters:
+        - name: dealId
+          in: query
+          required: false
+          schema: { type: number }
       responses:
         "200":
           description: Risk registry
@@ -187,9 +192,10 @@ components:
         totalInterest: { type: number }
     Risk:
       type: object
-      required: [id, category, description, severity, mitigant, reference]
+      required: [id, dealId, category, description, severity, mitigant, reference]
       properties:
         id: { type: number }
+        dealId: { type: number }
         category: { type: string }
         description: { type: string }
         severity: { type: string }
@@ -197,8 +203,9 @@ components:
         reference: { type: string }
     RiskInput:
       type: object
-      required: [category, description, severity, mitigant, reference]
+      required: [dealId, category, description, severity, mitigant, reference]
       properties:
+        dealId: { type: number }
         category: { type: string }
         description: { type: string }
         severity: { type: string }
@@ -218,4 +225,3 @@ components:
       required: [memo]
       properties:
         memo: { type: string }
-

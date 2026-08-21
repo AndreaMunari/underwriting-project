@@ -57,6 +57,7 @@ export interface AmortizationResult {
 
 export interface Risk {
   id: number;
+  dealId: number;
   category: string;
   description: string;
   severity: string;
@@ -65,6 +66,7 @@ export interface Risk {
 }
 
 export interface RiskInput {
+  dealId: number;
   category: string;
   description: string;
   severity: string;
@@ -81,4 +83,3 @@ export interface MemoInput {
 export interface MemoResult {
   memo: string;
 }
-

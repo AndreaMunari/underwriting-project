@@ -8,6 +8,7 @@
 
 export interface Risk {
   id: number;
+  dealId: number;
   category: string;
   description: string;
   severity: string;

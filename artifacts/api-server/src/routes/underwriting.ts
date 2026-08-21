@@ -39,11 +39,11 @@ const deals: Deal[] = [
   { id: 5, name: "Mosaic Fleet Services", amount: 46, instrument: "Senior Secured First-Lien Term Loan", sponsor: "Bain Capital", borrower: "Mosaic Fleet", intermediary: "RBC Capital Markets", lender: "LendFlow Credit Fund II", stage: "Sourcing" },
 ];
 
-type Risk = { id: number; category: string; description: string; severity: string; mitigant: string; reference: string };
+type Risk = { id: number; dealId: number; category: string; description: string; severity: string; mitigant: string; reference: string };
 const risks: Risk[] = [
-  { id: 1, category: "Revenue Concentration", description: "Top customer represents 24% of LTM revenue, above the 20% diligence threshold.", severity: "High", mitigant: "Customer concentration reporting covenant; minimum diversification plan.", reference: "Section 4.02(c)" },
-  { id: 2, category: "Adjusted EBITDA", description: "€3.1M of add-backs require validation against recurring cost savings.", severity: "Medium", mitigant: "EBITDA add-back cap and independent QoE sign-off.", reference: "Section 1.01" },
-  { id: 3, category: "Change of Control", description: "Two material contracts trigger a consent requirement on sponsor exit.", severity: "Low", mitigant: "Change-of-control consent process and mandatory prepayment.", reference: "Section 5.04" },
+  { id: 1, dealId: 1, category: "Revenue Concentration", description: "Top customer represents 24% of LTM revenue, above the 20% diligence threshold.", severity: "High", mitigant: "Customer concentration reporting covenant; minimum diversification plan.", reference: "Section 4.02(c)" },
+  { id: 2, dealId: 1, category: "Adjusted EBITDA", description: "$3.1M of add-backs require validation against recurring cost savings.", severity: "Medium", mitigant: "EBITDA add-back cap and independent QoE sign-off.", reference: "Section 1.01" },
+  { id: 3, dealId: 1, category: "Change of Control", description: "Two material contracts trigger a consent requirement on sponsor exit.", severity: "Low", mitigant: "Change-of-control consent process and mandatory prepayment.", reference: "Section 5.04" },
 ];
 
 router.get("/deals", (_req, res) => res.json(deals));
@@ -79,10 +79,14 @@ router.post("/amortization", (req, res) => {
     balance = Math.max(0, beginningBalance - principalPayment);
     return { period: index + 1, beginningBalance, interest, principalPayment, endingBalance: balance };
   });
-  res.json({ schedule, effectiveRate, totalInterest: schedule.reduce((sum, row) => sum + row.interest, 0) });
+  // The API exposes rates as percentage points for display (for example, 9.85), while calculations retain decimals.
+  res.json({ schedule, effectiveRate: effectiveRate * 100, totalInterest: schedule.reduce((sum, row) => sum + row.interest, 0) });
 });
 
-router.get("/risks", (_req, res) => res.json(risks));
+router.get("/risks", (req, res) => {
+  const dealId = Number(req.query.dealId);
+  res.json(Number.isFinite(dealId) && dealId > 0 ? risks.filter((risk) => risk.dealId === dealId) : risks);
+});
 router.post("/risks", (req, res) => {
   const input = CreateRiskBody.parse(req.body);
   const risk = { id: risks.length ? Math.max(...risks.map((item) => item.id)) + 1 : 1, ...input };

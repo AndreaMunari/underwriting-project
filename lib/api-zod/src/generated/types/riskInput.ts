@@ -7,6 +7,7 @@
  */
 
 export interface RiskInput {
+  dealId: number;
   category: string;
   description: string;
   severity: string;
