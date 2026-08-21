@@ -30,9 +30,9 @@ An underwriting command desk for private credit teams to manage deal flow, loan 
 
 ## Architecture decisions
 
-- The pipeline uses the eight underwriting lifecycle stages from sourcing through closing.
+- The pipeline uses the eight underwriting lifecycle stages from sourcing through closing, with the selected Atlas Logistics deal carried across the workspace.
 - Terms calculations are server-side so the schedule and floating-rate floor logic stay consistent across clients.
-- Diligence risks are a shared registry consumed directly by the IC memo generator.
+- Diligence risks are a shared registry consumed directly by the IC memo generator; displayed evidence and AI retrieval are synthetic demo data.
 
 ## Product
 

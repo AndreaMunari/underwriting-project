@@ -1,0 +1,37 @@
+Highest-impact improvements:
+1. Tie everything to one selected deal
+   Right now the pipeline, securities model, diligence register, and memo feel like separate tools:
+   - The memo defaults to “Atlas Logistics,” which is not in the pipeline.
+   - Risks are global rather than linked to a deal.
+   - The term-sheet calculator is not tied to a selected security/deal.
+   Make “Atlas Logistics” the hero deal. Selecting it should carry its structure, diligence items, key credit metrics, and memo into every screen.
+2. Add a compact “IC decision snapshot”
+   This is what investment professionals will look for first. On the deal drawer or memo screen, show:
+   - Recommendation: Approve / Approve with conditions / Decline
+   - Hold size, leverage, LTV, spread, yield, maturity
+   - Interest coverage and downside-case headroom
+   - Top 3 risks and conditions precedent
+   - Next IC date and owner
+   This will make the demo feel built for decisions, not merely for record-keeping.
+3. Make the underwriting mechanics more recognizably private-credit
+   The current amortization calculator is a good start, but add a small downside toggle: Base / Downside. Have it visibly affect leverage, interest coverage, and covenant headroom. A simple three-row sensitivity is much more persuasive than a more elaborate generic calculator.
+4. Make diligence evidence traceable
+   The memo advertises citations, but its references are generated template text and may imply real source documents. Show each risk with:
+   - source document
+   - page / section
+   - owner
+   - status
+   - linked deal/security
+   Label all example inputs clearly as “synthetic demo data.” This signals good judgment around auditability and AI use.
+5. Reframe AI as controlled drafting, not autonomous analysis
+   State that the memo generator drafts from approved deal facts and evidence only; an investment professional remains accountable for approval. In the UI, add “sources included” and “unresolved diligence items” next to Generate memo.
+6. Replace pipeline stages with decision gates
+   The eight stages work, but the board will feel more real if each stage has a gate, such as:
+   - Screening — preliminary return and fit
+   - Underwriting — model and proposed structure
+   - Diligence — open items and external workstreams
+   - IC — recommendation, conditions, vote
+   - Closing — documents and funding conditions
+7. Be explicit about prototype boundaries
+   The backend currently uses in-memory example arrays; the database schema is effectively not implemented yet, despite the stack description mentioning PostgreSQL/Drizzle. That is fine for the assignment, but the explanation should say it plainly.
+   Also, moving a deal currently does not create the “clear trail” claimed in the UI. Either add a small timeline/event log or revise that copy.
