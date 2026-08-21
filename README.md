@@ -28,6 +28,27 @@ pnpm install
 
 Run `pnpm install` again whenever the dependencies or `pnpm-lock.yaml` change.
 
+## Quick start with Docker
+
+From the workspace root, run:
+
+```bash
+docker compose up --build
+```
+
+This starts both services together:
+
+- Frontend: <http://localhost:5173/>
+- API: <http://localhost:5000/>
+
+To stop everything:
+
+```bash
+docker compose down
+```
+
+> Docker Desktop or Docker Engine must be available on your machine for this to work.
+
 ## Start the app
 
 The app has a web frontend and an API server. Keep both terminals open.
