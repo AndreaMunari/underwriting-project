@@ -4,36 +4,46 @@ A local demo underwriting workspace for private-credit deal teams.
 
 ## Requirements
 
-Install these tools on Windows before starting:
+Install these tools before starting:
 
 - [Node.js 24](https://nodejs.org/)
 - [pnpm](https://pnpm.io/installation)
 
-Check that they are available in PowerShell:
+Verify they are available in your terminal:
 
-```powershell
+```bash
 node --version
 pnpm --version
 ```
 
+On Windows PowerShell, the same commands work the same way.
+
 ## First-time setup
 
-Open PowerShell in this folder:
+Open a terminal in the workspace root (the folder containing `pnpm-workspace.yaml`) and run:
 
-```powershell
-cd "C:\Users\andre\Documents\Progetti\interview-soallabs\tasks\LendFlow-Underwriting-Workspace"
+```bash
 pnpm install
 ```
 
 Run `pnpm install` again whenever the dependencies or `pnpm-lock.yaml` change.
 
-## Start the app on Windows
+## Start the app
 
-The app has a web frontend and an API server. Keep both PowerShell windows open.
+The app has a web frontend and an API server. Keep both terminals open.
 
 ### 1. Start the API
 
-In the first PowerShell window:
+#### Linux / macOS / Git Bash
+
+```bash
+export NODE_ENV=development
+export PORT=5000
+pnpm --filter @workspace/api-server run build
+pnpm --filter @workspace/api-server run start
+```
+
+#### Windows PowerShell
 
 ```powershell
 $env:NODE_ENV = "development"
@@ -46,7 +56,16 @@ The API is now available at `http://localhost:5000`.
 
 ### 2. Start the web app
 
-In a second PowerShell window, from the workspace folder:
+#### Linux / macOS
+
+```bash
+export PORT=5173
+export BASE_PATH="/"
+export API_ORIGIN="http://localhost:5000"
+pnpm --filter @workspace/lendflow-underwriting run dev
+```
+
+#### Windows PowerShell
 
 ```powershell
 $env:PORT = "5173"
@@ -63,7 +82,13 @@ The frontend forwards requests under `/api` to the local API server.
 
 ## Check that the API is running
 
-In another PowerShell window:
+#### Linux / macOS
+
+```bash
+curl http://localhost:5000/api/healthz
+```
+
+#### Windows PowerShell
 
 ```powershell
 Invoke-RestMethod http://localhost:5000/api/healthz
@@ -81,7 +106,7 @@ ok
 
 Run these from the workspace root:
 
-```powershell
+```bash
 # Typecheck the workspace
 pnpm run typecheck
 
@@ -100,9 +125,9 @@ Press `Ctrl+C` in each terminal running the API or frontend.
 
 ### `pnpm` is not recognized
 
-Install pnpm and restart PowerShell:
+Install pnpm and restart your terminal:
 
-```powershell
+```bash
 npm install --global pnpm
 ```
 
@@ -114,6 +139,15 @@ Make sure the command is run from the workspace root, the folder containing `pnp
 
 Change the API `PORT` and the frontend `PORT`. If the API port changes, set the same value in the frontend's `API_ORIGIN`, for example:
 
+#### Linux / macOS
+
+```bash
+export PORT=5001
+export API_ORIGIN="http://localhost:5001"
+```
+
+#### Windows PowerShell
+
 ```powershell
 $env:PORT = "5001"
 $env:API_ORIGIN = "http://localhost:5001"
@@ -122,6 +156,14 @@ $env:API_ORIGIN = "http://localhost:5001"
 ### The page loads but API requests fail
 
 Confirm that the API terminal is still running and that this URL returns `status: ok`:
+
+#### Linux / macOS
+
+```bash
+curl http://localhost:5000/api/healthz
+```
+
+#### Windows PowerShell
 
 ```powershell
 Invoke-RestMethod http://localhost:5000/api/healthz
